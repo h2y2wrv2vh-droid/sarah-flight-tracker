@@ -226,6 +226,50 @@
 
   .chatfoot{background:#ffeef4;border-top:2px dashed var(--accent);padding:9px 12px;
     font-size:11.5px;font-weight:700;color:var(--brand-deep);text-align:center;line-height:1.5}
+  /* ---------- Planner tab ---------- */
+  .tabbar{display:flex;background:#fbe4ee;border-radius:999px;padding:4px;margin-bottom:14px;gap:4px}
+  .tabbtn{flex:1;border:0;background:transparent;border-radius:999px;padding:11px;font-family:inherit;font-size:14.5px;font-weight:800;color:var(--brand-deep);cursor:pointer;min-height:44px}
+  .tabbtn.on{background:linear-gradient(135deg,#ff7ba9,#e75480);color:#fff;box-shadow:0 2px 8px rgba(231,84,128,.3)}
+  .pcard{background:var(--card);border-radius:22px;box-shadow:0 4px 18px rgba(231,84,128,.12);padding:16px;margin-bottom:14px;border:1.5px solid #ffe3ec}
+  .pcard h2{font-size:17px;color:var(--brand-deep);margin-bottom:4px}
+  .pcard .pnote{font-size:13px;color:var(--muted);font-weight:600;line-height:1.55;margin-bottom:10px}
+  .psec{font-size:12.5px;font-weight:800;color:var(--brand);margin:14px 0 8px;text-transform:uppercase;letter-spacing:.6px}
+  .pbtn{border:2px solid var(--brand);background:#fff;color:var(--brand);border-radius:999px;padding:9px 16px;font-size:13.5px;font-weight:800;font-family:inherit;cursor:pointer;min-height:40px}
+  .pbtn.primary{background:linear-gradient(135deg,#ff7ba9,#e75480);color:#fff;border:none;box-shadow:0 2px 8px rgba(231,84,128,.3)}
+  .pbtn.danger{border-color:#e0a3a3;color:#9c2b2b}
+  .pbtn:disabled{opacity:.55;cursor:default}
+  .pbtn:active{transform:scale(.97)}
+  .prow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+  .pfield{flex:1;min-width:120px;font-size:11.5px;color:var(--muted);font-weight:700}
+  .pfield input,.pfield select,.pfield textarea{width:100%;margin-top:5px;font-size:15px;font-family:inherit;font-weight:600;padding:10px;border-radius:12px;border:2px solid var(--line);background:#fffafc;color:#5c2a42}
+  .pfield textarea{min-height:74px;resize:vertical}
+  .pcal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px}
+  .pcal .dow{font-size:11px;font-weight:800;color:var(--muted);text-align:center;padding:4px 0}
+  .pday{min-height:52px;border:2px solid var(--line);border-radius:10px;padding:4px 5px;font-size:11px;font-weight:700;text-align:left;background:#fff;cursor:pointer;font-family:inherit;color:#5c2a42}
+  .pday .dn{font-size:12.5px;font-weight:800;display:block}
+  .pday.other{opacity:.35}
+  .pday.today{border-color:var(--brand)}
+  .pday.sel{background:#fdeef4;border-color:var(--brand)}
+  .pday.bad{border-color:#e0a3a3;background:#fff5f5}
+  .pday .ev{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10.5px}
+  .pday .ev.westfield{color:#2e7d4f}.pday .ev.cleveland{color:#7a4fa3}.pday .ev.grand_island{color:#8a5a00}
+  .flag{border-radius:14px;padding:11px 12px;font-size:13.5px;font-weight:600;line-height:1.55;margin-bottom:8px}
+  .flag.red{background:#fdecea;color:#9c2b2b;border:2px solid #f0a3a3}
+  .flag.amber{background:#fff3d9;color:#7a5200;border:2px solid #f5d48a}
+  .flag.green{background:var(--greenbg);color:var(--green);border:2px solid #bfe6c8}
+  .flag .fbadge{display:inline-block;font-size:11px;font-weight:800;border-radius:999px;padding:2px 9px;margin-left:6px;background:#fff}
+  .flag.overridden{background:#f4fbf5;color:#3d6b4a;border:2px dashed #9ecfa8}
+  .shiftrow{border:2px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;background:#fffdfd;font-size:13.5px;font-weight:600;line-height:1.5}
+  .shiftrow b{color:var(--brand-deep)}
+  .shiftrow .tag{display:inline-block;font-size:11px;font-weight:800;border-radius:999px;padding:2px 9px;margin-left:6px}
+  .tag.ovr{background:#cdeccd;color:#1d6b2f}
+  .tag.imp{background:#f6c1c1;color:#a02020}
+  .tag.rest{background:#fbe3a7;color:#8a5a00}
+  .winrow{border:2px solid var(--line);border-radius:14px;padding:11px 12px;margin-bottom:8px;background:#fffdfd;font-size:13.5px;font-weight:600;line-height:1.6}
+  .winrow b{color:var(--brand-deep)}
+  .copybox{background:#fffafc;border:2px dashed var(--accent);border-radius:14px;padding:12px;font-size:13.5px;font-weight:700;line-height:1.7;white-space:pre-wrap;word-break:break-word;color:#5c2a42}
+  .psmall{font-size:12px;color:var(--muted);font-weight:600;line-height:1.55}
+
 </style>
 </head>
 <body>
@@ -234,6 +278,11 @@
   <div><h1>Sarah’s Flight Tracker</h1><div class="sub">where is baby Sarah off to this time? 🐶✈️</div></div>
 </div>
 <div class="wrap">
+<div class="tabbar" role="tablist" aria-label="Site sections">
+  <button type="button" class="tabbtn on" id="tabFlights" role="tab" aria-selected="true">✈️ Flights</button>
+  <button type="button" class="tabbtn" id="tabPlanner" role="tab" aria-selected="false">📅 Planner</button>
+</div>
+<div id="view-flights">
   <div id="installHint"><span id="installText"></span><button id="installDismiss" aria-label="Dismiss">×</button></div>
   <div class="searchbar">
     <div class="formtitle"><b>✈️ Find flights</b><span>See live prices now — tap 💗 Track on any flight you love.</span></div>
@@ -313,6 +362,105 @@
   </div>
 
   <footer>Prices are round-trip totals unless noted.<br>Fares move fast — a price is a snapshot, not a guarantee 💕</footer>
+</div>
+<div id="view-planner" hidden>
+  <div class="pcard">
+    <h2>📅 Schedule Planner</h2>
+    <div class="pnote">Home: Sinclairville, NY. Pick the days to offer <i>before</i> you send them to work — this flags overlaps and drives that don't fit, so you don't find out after the schedule comes back. Everything you enter stays on this phone only — nothing is uploaded anywhere.</div>
+    <div id="plannerFlags"></div>
+
+    <div class="psec">Add a shift</div>
+    <div class="prow">
+      <label class="pfield">Job
+        <select id="plJob">
+          <option value="westfield">Westfield ER</option>
+          <option value="cleveland">Cleveland Clinic Euclid</option>
+          <option value="grand_island">Grand Island — Don (overnight)</option>
+          <option value="">Other / personal</option>
+        </select>
+      </label>
+      <label class="pfield">Title <input id="plTitle" placeholder="Work 7a-7p"></label>
+    </div>
+    <div class="prow">
+      <label class="pfield">Date <input id="plDate" type="date"></label>
+      <label class="pfield">Start <input id="plStart" type="time" value="07:00"></label>
+      <label class="pfield">End <input id="plEnd" type="time" value="19:00"></label>
+      <label class="pfield" style="flex:0 0 auto;min-width:0;padding-top:22px"><input id="plNextDay" type="checkbox" style="width:auto"> ends next day</label>
+    </div>
+    <div class="prow">
+      <button class="pbtn" type="button" id="plPresetDay">7a–7p</button>
+      <button class="pbtn" type="button" id="plPresetNight">8:30p–8:30a</button>
+      <button class="pbtn" type="button" id="plPresetBlock">Euclid block — 3 days</button>
+      <button class="pbtn primary" type="button" id="plAdd">Add shift</button>
+      <button class="pbtn" type="button" id="plCancelEdit" style="display:none">Cancel edit</button>
+    </div>
+    <div class="psmall" id="plAddMsg"></div>
+    <div class="psec">Import a schedule</div>
+    <div class="prow">
+      <label class="pfield">Google Calendar .ics file <input id="plIcs" type="file" accept=".ics,text/calendar"></label>
+    </div>
+    <div class="prow">
+      <label class="pfield">Or paste schedule text (one shift per line, e.g. “Oct 19 Work 7a-7p”)
+        <textarea id="plPaste" placeholder="Oct 19 Work 7a-7p&#10;Oct 18 Don 8:30p - 8:30a"></textarea>
+      </label>
+    </div>
+    <div class="prow"><button class="pbtn" type="button" id="plPasteBtn">Add pasted shifts</button><span class="psmall" id="plImportMsg"></span></div>
+
+    <div class="psec">Export to Google Calendar</div>
+    <div class="prow"><button class="pbtn primary" type="button" id="plExport">⬇ Download .ics for Google Calendar</button></div>
+    <div class="psmall">On Android: tap the downloaded .ics file and choose Calendar. On desktop: Google Calendar → Settings → Import &amp; export → Import the file. It exports everything you entered here, including shifts you overrode (marked “Overridden”).</div>
+    <div class="psmall" id="plExportMsg"></div>
+  </div>
+
+  <div class="pcard">
+    <h2 id="plMonthLabel">Calendar</h2>
+    <div class="prow">
+      <button class="pbtn" type="button" id="plPrevM">‹ Prev</button>
+      <button class="pbtn" type="button" id="plTodayM">Today</button>
+      <button class="pbtn" type="button" id="plNextM">Next ›</button>
+    </div>
+    <div class="pcal" id="plCal"></div>
+    <div class="psec" id="plDayLabel">Shifts</div>
+    <div id="plDayList"><div class="psmall">Tap a day above to see its shifts. No shifts yet — add one above to get started.</div></div>
+  </div>
+
+  <div class="pcard">
+    <h2>🌴 Best travel windows</h2>
+    <div class="pnote">Longest free stretches (2+ days) in the next 90 days. A day counts as free only if no shift touches it — an overnight counts on both days it spans, and the day after a Cleveland block is a travel-home day.</div>
+    <div id="plWindows"></div>
+  </div>
+
+  <div class="pcard">
+    <h2>💼 Work Picker — what days should I offer?</h2>
+    <div class="pnote">Lock in the shifts you already have, then ask for the best days to offer another job. It groups days together, avoids overlaps and drives that don't fit, and only lowers the rank (never blocks) for short rest.</div>
+    <div class="prow">
+      <label class="pfield">Job to pick for
+        <select id="pkJob"><option value="westfield">Westfield ER</option><option value="cleveland">Cleveland Clinic Euclid</option><option value="grand_island">Grand Island — Don</option></select>
+      </label>
+      <label class="pfield">From <input id="pkFrom" type="date"></label>
+      <label class="pfield">To <input id="pkTo" type="date"></label>
+      <label class="pfield">Days wanted <input id="pkCount" type="number" min="1" max="14" value="3"></label>
+    </div>
+    <div class="prow"><button class="pbtn primary" type="button" id="pkGo">Suggest days</button></div>
+    <div id="pkOut"></div>
+  </div>
+
+  <div class="pcard">
+    <h2>⚙️ Settings</h2>
+    <div class="pnote">Drive times are from home in Sinclairville, NY. Recommended rest is a recommendation only — it never blocks a day.</div>
+    <div class="prow">
+      <label class="pfield">Westfield drive (min) <input id="stWest" type="number" min="0" value="30"></label>
+      <label class="pfield">Euclid drive (min) <input id="stCle" type="number" min="0" value="165"></label>
+      <label class="pfield">Grand Island drive (min) <input id="stGi" type="number" min="0" value="90"></label>
+      <label class="pfield">BUF airport drive (min) <input id="stBuf" type="number" min="0" value="89"></label>
+      <label class="pfield">Recommended rest between shifts (hours) <input id="stRest" type="number" min="0" max="24" value="10"></label>
+    </div>
+    <div class="prow"><button class="pbtn" type="button" id="stSave">Save settings</button><span class="psmall" id="stMsg"></span></div>
+    <div class="prow"><button class="pbtn danger" type="button" id="plClear">Clear all planner data on this phone</button></div>
+  </div>
+  <footer>Planner data lives only on this phone (localStorage). Nothing is uploaded. 💕</footer>
+</div>
+
 </div>
 
 <div id="pupCard" aria-hidden="true"><div class="bubble"><span class="pup">🐶👍</span><span>Yay! Tracking this one! 🐾</span></div></div>
@@ -1230,5 +1378,527 @@ function removeTrip(tripId, btn){
 }
 loadTracked();
 </script>
+<script>
+/* ---------- Sarah's Schedule Planner (client-side only, localStorage) ---------- */
+(function(){
+"use strict";
+var LS_KEY = "sft-planner-v1";
+var JOBS = {
+  westfield: {name:"Westfield ER", loc:"Westfield Memorial Hospital, 189 E Main St, Westfield, NY", drive:30, defStart:"07:00", defEnd:"19:00"},
+  cleveland: {name:"Cleveland Clinic Euclid", loc:"Cleveland Clinic Euclid Hospital, 18901 Lakeshore Blvd, Euclid, OH", drive:165, defStart:"07:00", defEnd:"19:00"},
+  grand_island: {name:"Grand Island — Don", loc:"Grand Island, NY", drive:90, defStart:"20:30", defEnd:"08:30"}
+};
+var PAIR_DRIVE = {"westfield|grand_island":100, "westfield|cleveland":150, "grand_island|cleveland":180};
+function defSettings(){ return {westfield:30, cleveland:165, grand_island:90, buf:89, restHours:10}; }
+function load(){
+  try { var d = JSON.parse(localStorage.getItem(LS_KEY) || "null"); } catch(e){ d = null; }
+  if(!d || !d.shifts) d = {shifts:[], overrides:{}, settings:defSettings()};
+  d.settings = Object.assign(defSettings(), d.settings || {});
+  d.overrides = d.overrides || {};
+  return d;
+}
+function save(){ try { localStorage.setItem(LS_KEY, JSON.stringify(data)); } catch(e){} }
+var data = load();
+function uid(){ return "s" + Date.now().toString(36) + Math.floor(Math.random()*1e6).toString(36); }
+function pEsc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function pad(n){ return (n<10?"0":"")+n; }
+function dayISO(d){ return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
+function parseDateISO(s){ var p=s.split("-"); return new Date(+p[0], +p[1]-1, +p[2]); }
+function msAt(dateISO, timeHHMM){
+  var d = parseDateISO(dateISO); var p = (timeHHMM||"00:00").split(":");
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate(), +p[0], +p[1]||0).getTime();
+}
+function fmtDay(ms){ var d=new Date(ms); return d.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",year:"numeric"}); }
+function fmtTime(ms){ var d=new Date(ms); var h=d.getHours(), m=pad(d.getMinutes()), ap=h>=12?"p":"a"; h=h%12; if(h===0)h=12; return h+":"+m+ap; }
+function jobName(j){ return j && JOBS[j] ? JOBS[j].name : "Other"; }
+function driveOf(job){ if(!job) return null; var k = job==="cleveland"?"cleveland":job==="grand_island"?"grand_island":"westfield"; return data.settings[k]; }
+function driveBetween(a,b){
+  if(a.job && b.job && a.job===b.job) return 0;
+  if(a.job && b.job){
+    var key=[a.job,b.job].sort().join("|");
+    if(PAIR_DRIVE[key]!=null) return PAIR_DRIVE[key];
+  }
+  var da=driveOf(a.job), db=driveOf(b.job);
+  if(db!=null) return db; if(da!=null) return da; return 30;
+}
+function sortedShifts(){ return data.shifts.slice().sort(function(x,y){return x.start-y.start;}); }
+function conflictKey(type,a,b){ var ids=[a.id,b.id].sort(); return type+"|"+ids[0]+"|"+ids[1]; }
+function computeConflicts(){
+  var ss=sortedShifts(), out=[];
+  for(var i=0;i<ss.length;i++) for(var j=i+1;j<ss.length;j++){
+    var a=ss[i], b=ss[j];
+    if(b.start < a.end){
+      var k=conflictKey("overlap",a,b);
+      out.push({key:k,type:"overlap",a:a,b:b,overridden:!!data.overrides[k],note:data.overrides[k]?data.overrides[k].note:""});
+    }
+  }
+  for(var i2=0;i2<ss.length;i2++) for(var j2=i2+1;j2<ss.length;j2++){
+    var c=ss[i2], d=ss[j2];
+    if(d.start>=c.end){
+      var gapMin=(d.start-c.end)/60000, need=driveBetween(c,d);
+      if(gapMin < need){
+        var k2=conflictKey("drive",c,d);
+        out.push({key:k2,type:"drive",a:c,b:d,gapMin:gapMin,needMin:need,overridden:!!data.overrides[k2],note:data.overrides[k2]?data.overrides[k2].note:""});
+      }
+      break;
+    }
+  }
+  return out;
+}
+function computeRest(){
+  var ss=sortedShifts(), out=[], rec=data.settings.restHours*60;
+  for(var i=0;i+1<ss.length;i++){
+    var a=ss[i], b=ss[i+1];
+    if(b.start>=a.end){
+      var gap=(b.start-a.end)/60000;
+      if(gap < rec) out.push({a:a,b:b,gapMin:gap});
+    }
+  }
+  return out;
+}
+function overriddenShiftIds(){
+  var s={};
+  computeConflicts().forEach(function(c){ if(c.overridden){ s[c.a.id]=true; s[c.b.id]=true; } });
+  return s;
+}
+function shiftFlags(shift){
+  var f={impossible:false, overridden:false, rest:false};
+  computeConflicts().forEach(function(c){
+    if(c.a.id===shift.id||c.b.id===shift.id){ if(c.overridden) f.overridden=true; else f.impossible=true; }
+  });
+  computeRest().forEach(function(r){ if(r.a.id===shift.id||r.b.id===shift.id) f.rest=true; });
+  return f;
+}
+/* ---------- tabs ---------- */
+function setTab(name){
+  var f=document.getElementById("view-flights"), p=document.getElementById("view-planner");
+  var bf=document.getElementById("tabFlights"), bp=document.getElementById("tabPlanner");
+  if(!f||!p) return;
+  var planner = name==="planner";
+  f.hidden=planner; p.hidden=!planner;
+  if(bf) bf.classList.toggle("on", !planner);
+  if(bp) bp.classList.toggle("on", planner);
+  try { history.replaceState(null,"", planner?"#planner":"#flights"); } catch(e){}
+  if(planner) renderPlanner();
+}
+window.__setPlannerTab = setTab;
+/* ---------- rendering ---------- */
+var viewDate = new Date(); viewDate.setDate(1);
+var selDay = null;
+function renderPlanner(){
+  renderFlags(); renderCal(); renderDay(); renderWindows(); fillSettings();
+}
+function renderFlags(){
+  var box=document.getElementById("plannerFlags"); if(!box) return;
+  var conf=computeConflicts(), rest=computeRest();
+  var fresh=conf.filter(function(c){return !c.overridden;});
+  var ovr=conf.filter(function(c){return c.overridden;});
+  var html="";
+  if(!data.shifts.length){
+    html='<div class="flag green">No shifts yet — add your first shift below, or import your Google Calendar (.ics). Nothing is saved until you add something.</div>';
+  }
+  fresh.forEach(function(c){
+    var txt = c.type==="overlap"
+      ? "<b>Impossible — overlap:</b> "+pEsc(c.a.title)+" ("+fmtDay(c.a.start)+" "+fmtTime(c.a.start)+"–"+fmtTime(c.a.end)+") overlaps "+pEsc(c.b.title)+" ("+fmtDay(c.b.start)+" "+fmtTime(c.b.start)+"–"+fmtTime(c.b.end)+")."
+      : "<b>Impossible — drive:</b> "+pEsc(c.a.title)+" ends "+fmtDay(c.a.end)+" "+fmtTime(c.a.end)+", "+pEsc(c.b.title)+" starts "+fmtTime(c.b.start)+" — only "+Math.round(c.gapMin)+" min, but the drive needs about "+c.needMin+" min.";
+    html+='<div class="flag red">'+txt+' <button class="pbtn" type="button" data-ovr="'+pEsc(c.key)+'">Override</button><span class="ovrbox" id="ovr-'+pEsc(c.key)+'" style="display:none"><br><input type="text" placeholder="Why override? (optional)" id="ovrnote-'+pEsc(c.key)+'" style="width:100%;margin-top:6px;padding:8px;border-radius:10px;border:2px solid #f0a3a3;font-family:inherit"> <button class="pbtn primary" type="button" data-ovr-confirm="'+pEsc(c.key)+'">Confirm override</button> <button class="pbtn" type="button" data-ovr-cancel="'+pEsc(c.key)+'">Cancel</button></span></div>';
+  });
+  ovr.forEach(function(c){
+    var txt = c.type==="overlap"
+      ? "<b>Overridden — overlap:</b> "+pEsc(c.a.title)+" / "+pEsc(c.b.title)+" on "+fmtDay(c.a.start)+"."
+      : "<b>Overridden — drive:</b> "+pEsc(c.a.title)+" → "+pEsc(c.b.title)+" on "+fmtDay(c.a.start)+".";
+    html+='<div class="flag overridden">'+txt+' <span class="fbadge">Overridden</span>'+(c.note?" <i>"+pEsc(c.note)+"</i>":"")+' <button class="pbtn" type="button" data-unovr="'+pEsc(c.key)+'">Undo override</button></div>';
+  });
+  rest.forEach(function(r){
+    html+='<div class="flag amber">💤 <b>Rest reminder:</b> only '+(Math.round(r.gapMin/10)/10)+'h off between '+pEsc(r.a.title)+' (ends '+fmtTime(r.a.end)+') and '+pEsc(r.b.title)+' (starts '+fmtTime(r.b.start)+'). That is a recommendation, not a rule — it does not block the day.</div>';
+  });
+  if(data.shifts.length && !fresh.length && !rest.length) html+='<div class="flag green">No impossible turnarounds in your schedule right now. 🐾</div>';
+  box.innerHTML=html;
+  box.querySelectorAll("[data-ovr]").forEach(function(b){ b.addEventListener("click", function(){ var el=document.getElementById("ovr-"+b.getAttribute("data-ovr")); if(el) el.style.display="inline"; }); });
+  box.querySelectorAll("[data-ovr-cancel]").forEach(function(b){ b.addEventListener("click", function(){ var el=document.getElementById("ovr-"+b.getAttribute("data-ovr-cancel")); if(el) el.style.display="none"; }); });
+  box.querySelectorAll("[data-ovr-confirm]").forEach(function(b){ b.addEventListener("click", function(){
+    var key=b.getAttribute("data-ovr-confirm");
+    var noteEl=document.getElementById("ovrnote-"+key);
+    data.overrides[key]={note:noteEl?noteEl.value.trim():"", at:Date.now()};
+    save(); renderPlanner();
+  }); });
+  box.querySelectorAll("[data-unovr]").forEach(function(b){ b.addEventListener("click", function(){ delete data.overrides[b.getAttribute("data-unovr")]; save(); renderPlanner(); }); });
+}
+function renderCal(){
+  var cal=document.getElementById("plCal"); if(!cal) return;
+  var y=viewDate.getFullYear(), m=viewDate.getMonth();
+  document.getElementById("plMonthLabel").textContent = viewDate.toLocaleDateString("en-US",{month:"long",year:"numeric"});
+  var first=new Date(y,m,1), startDow=first.getDay();
+  var daysIn=new Date(y,m+1,0).getDate(), prevDays=new Date(y,m,0).getDate();
+  var conf=computeConflicts(), badDays={}, ovrIds=overriddenShiftIds();
+  conf.forEach(function(c){ if(!c.overridden){ badDays[dayISO(new Date(c.a.start))]=true; badDays[dayISO(new Date(c.b.start))]=true; } });
+  var html=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(function(d){return '<div class="dow">'+d+"</div>";}).join("");
+  var todayISO=dayISO(new Date());
+  function cell(d, other){
+    var iso=dayISO(d);
+    var evs=data.shifts.filter(function(s){ return dayISO(new Date(s.start))===iso || (s.end>s.start && dayISO(new Date(s.end-1))===iso); });
+    var cls="pday"+(other?" other":"")+(iso===todayISO?" today":"")+(iso===selDay?" sel":"")+(badDays[iso]?" bad":"");
+    var inner='<span class="dn">'+d.getDate()+"</span>"+evs.slice(0,2).map(function(s){
+      var cls2=s.job||"";
+      return '<span class="ev '+pEsc(cls2)+'">'+pEsc(s.title)+(ovrIds[s.id]?" ✓":"")+"</span>";
+    }).join("")+(evs.length>2?'<span class="ev">+'+(evs.length-2)+" more</span>":"");
+    return '<button type="button" class="'+cls+'" data-day="'+iso+'">'+inner+"</button>";
+  }
+  for(var i=0;i<startDow;i++){ var pd=new Date(y,m-1,prevDays-startDow+1+i); html+=cell(pd,true); }
+  for(var d2=1;d2<=daysIn;d2++){ html+=cell(new Date(y,m,d2),false); }
+  var total=startDow+daysIn, tail=(7-total%7)%7;
+  for(var t=0;t<tail;t++){ html+=cell(new Date(y,m+1,t+1),true); }
+  cal.innerHTML=html;
+  cal.querySelectorAll("[data-day]").forEach(function(b){ b.addEventListener("click", function(){ selDay=b.getAttribute("data-day"); renderCal(); renderDay(); }); });
+}
+function renderDay(){
+  var box=document.getElementById("plDayList"); if(!box) return;
+  var ovrIds=overriddenShiftIds();
+  var list = selDay ? data.shifts.filter(function(s){
+    return dayISO(new Date(s.start))===selDay || (s.end>s.start && dayISO(new Date(s.end-1))===selDay);
+  }).sort(function(a,b){return a.start-b.start;}) : sortedShifts().slice(0,10);
+  document.getElementById("plDayLabel").textContent = selDay ? "Shifts — "+fmtDay(parseDateISO(selDay).getTime()+43200000) : "Upcoming shifts";
+  if(!list.length){ box.innerHTML='<div class="psmall">No shifts '+(selDay?"on this day.":"yet.")+'</div>'; return; }
+  box.innerHTML=list.map(function(s){
+    var f=shiftFlags(s);
+    return '<div class="shiftrow"><b>'+pEsc(s.title)+'</b> — '+pEsc(jobName(s.job))+'<br>'+fmtDay(s.start)+' '+fmtTime(s.start)+'–'+fmtTime(s.end)+(s.end> s.start+86400000?" (ends "+fmtDay(s.end)+")":"")+
+    (f.impossible?'<span class="tag imp">Impossible</span>':"")+(f.overridden?'<span class="tag ovr">Overridden</span>':"")+(f.rest&&!f.impossible?'<span class="tag rest">Rest reminder</span>':"")+
+    '<br><button class="pbtn" type="button" data-edit="'+s.id+'">Edit</button> <button class="pbtn danger" type="button" data-del="'+s.id+'">Delete</button></div>';
+  }).join("");
+  box.querySelectorAll("[data-del]").forEach(function(b){ b.addEventListener("click", function(){
+    if(b.textContent==="Sure?"){ data.shifts=data.shifts.filter(function(s){return s.id!==b.getAttribute("data-del");}); save(); renderPlanner(); }
+    else { b.textContent="Sure?"; }
+  }); });
+  box.querySelectorAll("[data-edit]").forEach(function(b){ b.addEventListener("click", function(){
+    var s=data.shifts.find(function(x){return x.id===b.getAttribute("data-edit");}); if(!s) return;
+    editingId=s.id;
+    document.getElementById("plJob").value=s.job||"";
+    document.getElementById("plTitle").value=s.title;
+    document.getElementById("plDate").value=dayISO(new Date(s.start));
+    document.getElementById("plStart").value=pad(new Date(s.start).getHours())+":"+pad(new Date(s.start).getMinutes());
+    document.getElementById("plEnd").value=pad(new Date(s.end).getHours())+":"+pad(new Date(s.end).getMinutes());
+    document.getElementById("plNextDay").checked = dayISO(new Date(s.end))!==dayISO(new Date(s.start));
+    document.getElementById("plCancelEdit").style.display="";
+    document.getElementById("plAdd").textContent="Save changes";
+    document.getElementById("plAdd").scrollIntoView({behavior:"smooth",block:"center"});
+  }); });
+}
+function busyDaySet(){
+  var busy={};
+  data.shifts.forEach(function(s){
+    var d=new Date(s.start); d.setHours(0,0,0,0);
+    var end=new Date(s.end); end.setHours(0,0,0,0);
+    while(d<=end){ busy[dayISO(d)]=true; d.setDate(d.getDate()+1); }
+    if(s.job==="cleveland"){ var t=new Date(s.end); t.setHours(0,0,0,0); t.setDate(t.getDate()+1); busy[dayISO(t)]="travel"; }
+  });
+  return busy;
+}
+function renderWindows(){
+  var box=document.getElementById("plWindows"); if(!box) return;
+  var busy=busyDaySet();
+  var start=new Date(); start.setHours(0,0,0,0);
+  var wins=[], cur=null;
+  for(var i=0;i<90;i++){
+    var d=new Date(start); d.setDate(d.getDate()+i); var iso=dayISO(d);
+    if(!busy[iso]){ if(!cur) cur={start:iso, len:0}; cur.len++; cur.end=iso; }
+    else { if(cur && cur.len>=2) wins.push(cur); cur=null; }
+  }
+  if(cur && cur.len>=2) wins.push(cur);
+  wins.sort(function(a,b){return b.len-a.len;});
+  if(!wins.length){ box.innerHTML='<div class="psmall">No free stretch of 2+ days in the next 90 days yet. Add your shifts and this will rank the best travel windows.</div>'; return; }
+  box.innerHTML=wins.slice(0,5).map(function(w){
+    return '<div class="winrow"><b>'+w.len+' free days:</b> '+fmtDay(parseDateISO(w.start).getTime()+43200000)+' → '+fmtDay(parseDateISO(w.end).getTime()+43200000)+
+    '<br><button class="pbtn" type="button" data-fly="'+w.start+'" data-flyret="'+w.end+'">Search flights from BUF for these dates</button></div>';
+  }).join("");
+  box.querySelectorAll("[data-fly]").forEach(function(b){ b.addEventListener("click", function(){
+    setTab("flights");
+    var h=document.getElementById("fHome"); if(h) h.value="BUF";
+    var dep=document.getElementById("fDepart"); if(dep) dep.value=b.getAttribute("data-fly");
+    var ret=document.getElementById("fReturn"); if(ret) ret.value=b.getAttribute("data-flyret");
+    window.scrollTo({top:0,behavior:"smooth"});
+    var dest=document.getElementById("fDest"); if(dest) dest.focus();
+  }); });
+}
+function fillSettings(){
+  var s=data.settings;
+  var set=function(id,v){ var el=document.getElementById(id); if(el) el.value=v; };
+  set("stWest",s.westfield); set("stCle",s.cleveland); set("stGi",s.grand_island); set("stBuf",s.buf); set("stRest",s.restHours);
+}
+/* ---------- add / edit ---------- */
+var editingId=null;
+function addShiftFromForm(){
+  var job=document.getElementById("plJob").value||null;
+  var title=document.getElementById("plTitle").value.trim() || (job?jobName(job):"Shift");
+  var date=document.getElementById("plDate").value;
+  var st=document.getElementById("plStart").value||"07:00", en=document.getElementById("plEnd").value||"19:00";
+  var nextDay=document.getElementById("plNextDay").checked;
+  var msg=document.getElementById("plAddMsg");
+  if(!date){ msg.textContent="Pick a date first."; return; }
+  var start=msAt(date,st), end=msAt(date,en);
+  if(nextDay || end<=start) end+=86400000;
+  if(editingId){
+    var s=data.shifts.find(function(x){return x.id===editingId;});
+    if(s){ s.job=job; s.title=title; s.start=start; s.end=end; }
+    editingId=null;
+    document.getElementById("plCancelEdit").style.display="none";
+    document.getElementById("plAdd").textContent="Add shift";
+    msg.textContent="Shift updated.";
+  } else {
+    data.shifts.push({id:uid(), job:job, title:title, start:start, end:end, source:"manual"});
+    msg.textContent="Shift added.";
+  }
+  save();
+  viewDate=new Date(parseDateISO(date).getFullYear(), parseDateISO(date).getMonth(), 1);
+  selDay=date;
+  renderPlanner();
+}
+function addBlock(){
+  var date=document.getElementById("plDate").value;
+  var msg=document.getElementById("plAddMsg");
+  if(!date){ msg.textContent="Pick the first block date first."; return; }
+  var base=parseDateISO(date);
+  for(var i=0;i<3;i++){
+    var d=new Date(base); d.setDate(d.getDate()+i);
+    data.shifts.push({id:uid(), job:"cleveland", title:"Work 7a-7p — Euclid", start:msAt(dayISO(d),"07:00"), end:msAt(dayISO(d),"19:00"), source:"manual-block"});
+  }
+  save(); viewDate=new Date(base.getFullYear(), base.getMonth(), 1); selDay=date; renderPlanner();
+  msg.textContent="Euclid block added: 3 days, 7a–7p.";
+}
+/* ---------- ICS import / paste ---------- */
+function parseICSDate(v){
+  v=v.trim();
+  var m=/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})(Z)?$/.exec(v);
+  if(m){
+    if(m[7]) return Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+m[6]);
+    return new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+m[6]).getTime();
+  }
+  var d2=/^(\d{4})(\d{2})(\d{2})$/.exec(v);
+  if(d2) return new Date(+d2[1],+d2[2]-1,+d2[3],9,0).getTime();
+  return null;
+}
+function mapJobFromTitle(t){
+  var s=(t||"").toLowerCase();
+  if(/don/.test(s)) return "grand_island";
+  if(/euclid|cleveland/.test(s)) return "cleveland";
+  if(/work|westfield/.test(s)) return "westfield";
+  return null;
+}
+function importICS(text){
+  var events=text.replace(/\r\n[ \t]/g,"").split(/BEGIN:VEVENT/i).slice(1);
+  var added=0, skipped=0;
+  events.forEach(function(ev){
+    var get=function(k){
+      var m=new RegExp("^"+k+"(?:;[^:]*)?:(.*)$","im").exec(ev);
+      return m?m[1].trim():null;
+    };
+    var ds=get("DTSTART"), de=get("DTEND"), sum=(get("SUMMARY")||"Shift").replace(/\s*\(Overridden\)\s*$/,"");
+    if(!ds) return;
+    var start=parseICSDate(ds); if(start==null) return;
+    var end=de?parseICSDate(de):start+12*3600000;
+    if(data.shifts.some(function(s){return s.start===start && s.end===end && s.title===sum;})){ skipped++; return; }
+    data.shifts.push({id:uid(), job:mapJobFromTitle(sum), title:sum, start:start, end:end, source:"ics"});
+    added++;
+  });
+  save(); renderPlanner();
+  return {added:added, skipped:skipped};
+}
+function parsePaste(text){
+  var months={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
+  var added=0;
+  var year=new Date().getFullYear();
+  text.split(/\n+/).forEach(function(line){
+    line=line.trim(); if(!line) return;
+    var m=/^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+(\d{1,2})\b/i.exec(line);
+    if(!m) return;
+    var mo=months[m[1].toLowerCase().slice(0,3)], day=+m[2];
+    var tm=/(\d{1,2})(?::(\d{2}))?\s*([ap])\s*[-–]\s*(\d{1,2})(?::(\d{2}))?\s*([ap])/i.exec(line);
+    if(!tm) return;
+    var toMin=function(h,mi,ap){ h=+h; if(ap.toLowerCase()==="p"&&h!==12)h+=12; if(ap.toLowerCase()==="a"&&h===12)h=0; return h*60+(+mi||0); };
+    var sMin=toMin(tm[1],tm[2],tm[3]), eMin=toMin(tm[4],tm[5],tm[6]);
+    var start=new Date(year,mo,day,Math.floor(sMin/60),sMin%60).getTime();
+    var end=new Date(year,mo,day,Math.floor(eMin/60),eMin%60).getTime();
+    if(end<=start) end+=86400000;
+    var title=line.replace(m[0],"").replace(/(\d{1,2})(?::(\d{2}))?\s*[ap]\s*[-–]\s*(\d{1,2})(?::(\d{2}))?\s*[ap]/i,"").trim()||"Shift";
+    if(data.shifts.some(function(s){return s.start===start && s.title===title;})) return;
+    data.shifts.push({id:uid(), job:mapJobFromTitle(title), title:title, start:start, end:end, source:"paste"});
+    added++;
+  });
+  save(); renderPlanner();
+  return added;
+}
+/* ---------- Export .ics ---------- */
+function icsEsc(s){ return String(s||"").replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\n/g,"\\n"); }
+function icsUTC(ms){ var d=new Date(ms); return d.getUTCFullYear()+pad(d.getUTCMonth()+1)+pad(d.getUTCDate())+"T"+pad(d.getUTCHours())+pad(d.getUTCMinutes())+pad(d.getUTCSeconds())+"Z"; }
+function buildICS(){
+  var ovrIds=overriddenShiftIds();
+  var lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Sarahs Flight Tracker//Schedule Planner//EN","CALSCALE:GREGORIAN","METHOD:PUBLISH"];
+  sortedShifts().forEach(function(s){
+    var desc="Job: "+jobName(s.job);
+    if(s.job && JOBS[s.job]) desc+="\\nLocation: "+JOBS[s.job].loc;
+    if(ovrIds[s.id]) desc+="\\nOverridden: yes — Sarah accepted this turnaround even though the planner flagged it as impossible.";
+    if(s.source) desc+="\\nSource: "+s.source;
+    lines.push("BEGIN:VEVENT");
+    lines.push("UID:planner-"+s.id+"@sarahsflyingout.com");
+    lines.push("DTSTAMP:"+icsUTC(Date.now()));
+    lines.push("DTSTART:"+icsUTC(s.start));
+    lines.push("DTEND:"+icsUTC(s.end));
+    lines.push("SUMMARY:"+icsEsc(s.title));
+    lines.push("DESCRIPTION:"+icsEsc(desc));
+    if(s.job && JOBS[s.job]) lines.push("LOCATION:"+icsEsc(JOBS[s.job].loc));
+    lines.push("END:VEVENT");
+  });
+  lines.push("END:VCALENDAR");
+  return lines.join("\r\n")+"\r\n";
+}
+function downloadICS(){
+  var msg=document.getElementById("plExportMsg");
+  if(!data.shifts.length){ if(msg) msg.textContent="Nothing to export yet — add a shift first."; return ""; }
+  var text=buildICS();
+  try {
+    var blob=new Blob([text],{type:"text/calendar;charset=utf-8"});
+    var a=document.createElement("a");
+    a.href=URL.createObjectURL(blob); a.download="sarah-schedule.ics";
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ try{URL.revokeObjectURL(a.href);}catch(e){} a.remove(); }, 1000);
+  } catch(e){}
+  if(msg) msg.textContent="Downloaded "+data.shifts.length+" shift(s) as sarah-schedule.ics.";
+  return text;
+}
+/* ---------- Work Picker ---------- */
+function suggestWork(job, fromISO, toISO, count){
+  var from=parseDateISO(fromISO), to=parseDateISO(toISO);
+  var busy=busyDaySet();
+  var cands=[];
+  for(var d=new Date(from); d<=to; d.setDate(d.getDate()+1)){
+    var iso=dayISO(d);
+    if(busy[iso]) continue;
+    var start=msAt(iso, JOBS[job].defStart), end=msAt(iso, JOBS[job].defEnd);
+    if(job==="grand_island"){ start=msAt(iso,"20:30"); end=start+12*3600000; }
+    var cand={date:iso, start:start, end:end, score:0, notes:[]};
+    var prevDay=new Date(d); prevDay.setDate(prevDay.getDate()-1);
+    var nextDay=new Date(d); nextDay.setDate(nextDay.getDate()+1);
+    var hasPrev=data.shifts.some(function(s){return dayISO(new Date(s.start))===dayISO(prevDay) && s.job===job;});
+    var hasNext=data.shifts.some(function(s){return dayISO(new Date(s.start))===dayISO(nextDay) && s.job===job;});
+    if(hasPrev||hasNext){ cand.score+=30; cand.notes.push("groups with a "+jobName(job)+" day"); }
+    if(hasPrev&&hasNext) cand.score+=10;
+    var nearest=null;
+    data.shifts.forEach(function(s){ var g=Math.min(Math.abs(start-s.end), Math.abs(s.start-end))/60000; if(nearest==null||g<nearest) nearest=g; });
+    if(nearest!=null && nearest < data.settings.restHours*60){ cand.score-=20; cand.notes.push("short rest ("+(Math.round(nearest/10)/10)+"h off — recommendation only)"); }
+    cands.push(cand);
+  }
+  cands.sort(function(a,b){return b.score-a.score;});
+  var picked=[];
+  for(var i=0;i<cands.length && picked.length<count;i++){
+    var c=cands[i];
+    var bad=picked.some(function(p){
+      if(c.start < p.end && p.start < c.end) return true;
+      var gap=Math.min(Math.abs(c.start-p.end), Math.abs(p.start-c.end))/60000;
+      return gap < driveBetween({job:job},{job:job});
+    });
+    var bad2=data.shifts.some(function(s){
+      if(c.start < s.end && s.start < c.end) return true;
+      if(c.start>=s.end){ var g=(c.start-s.end)/60000; if(g < driveBetween({job:job},s)) return true; }
+      if(s.start>=c.end){ var g2=(s.start-c.end)/60000; if(g2 < driveBetween(s,c)) return true; }
+      return false;
+    });
+    if(!bad && !bad2) picked.push(c);
+  }
+  picked.sort(function(a,b){return a.start-b.start;});
+  return picked;
+}
+/* ---------- wire up ---------- */
+function init(){
+  var tf=document.getElementById("tabFlights"), tp=document.getElementById("tabPlanner");
+  if(tf) tf.addEventListener("click", function(){ setTab("flights"); });
+  if(tp) tp.addEventListener("click", function(){ setTab("planner"); });
+  var jobSel=document.getElementById("plJob");
+  if(jobSel) jobSel.addEventListener("change", function(){
+    var j=JOBS[jobSel.value];
+    if(j){ document.getElementById("plStart").value=j.defStart; document.getElementById("plEnd").value=j.defEnd;
+      document.getElementById("plNextDay").checked = (jobSel.value==="grand_island");
+      if(jobSel.value==="grand_island") document.getElementById("plTitle").value="Don 8:30p - 8:30a";
+      else if(jobSel.value) document.getElementById("plTitle").value="Work 7a-7p";
+    }
+  });
+  document.getElementById("plPresetDay").addEventListener("click", function(){ document.getElementById("plStart").value="07:00"; document.getElementById("plEnd").value="19:00"; document.getElementById("plNextDay").checked=false; });
+  document.getElementById("plPresetNight").addEventListener("click", function(){ document.getElementById("plStart").value="20:30"; document.getElementById("plEnd").value="08:30"; document.getElementById("plNextDay").checked=true; });
+  document.getElementById("plPresetBlock").addEventListener("click", addBlock);
+  document.getElementById("plAdd").addEventListener("click", addShiftFromForm);
+  document.getElementById("plCancelEdit").addEventListener("click", function(){ editingId=null; this.style.display="none"; document.getElementById("plAdd").textContent="Add shift"; });
+  document.getElementById("plPrevM").addEventListener("click", function(){ viewDate.setMonth(viewDate.getMonth()-1); renderCal(); });
+  document.getElementById("plNextM").addEventListener("click", function(){ viewDate.setMonth(viewDate.getMonth()+1); renderCal(); });
+  document.getElementById("plTodayM").addEventListener("click", function(){ viewDate=new Date(); viewDate.setDate(1); selDay=dayISO(new Date()); renderCal(); renderDay(); });
+  var icsEl=document.getElementById("plIcs");
+  if(icsEl) icsEl.addEventListener("change", function(){
+    var f=icsEl.files && icsEl.files[0]; if(!f) return;
+    var r=new FileReader();
+    r.onload=function(){ var res=importICS(String(r.result||"")); document.getElementById("plImportMsg").textContent="Imported "+res.added+" shift(s)"+(res.skipped?" ("+res.skipped+" already there)":"")+"."; };
+    r.readAsText(f); icsEl.value="";
+  });
+  document.getElementById("plPasteBtn").addEventListener("click", function(){
+    var n=parsePaste(document.getElementById("plPaste").value||"");
+    document.getElementById("plImportMsg").textContent="Added "+n+" shift(s) from pasted text.";
+  });
+  document.getElementById("plExport").addEventListener("click", downloadICS);
+  document.getElementById("pkGo").addEventListener("click", function(){
+    var job=document.getElementById("pkJob").value;
+    var from=document.getElementById("pkFrom").value, to=document.getElementById("pkTo").value;
+    var count=parseInt(document.getElementById("pkCount").value,10)||3;
+    var out=document.getElementById("pkOut");
+    if(!from||!to){ out.innerHTML='<div class="psmall">Pick a from/to range first.</div>'; return; }
+    var picked=suggestWork(job,from,to,count);
+    if(!picked.length){ out.innerHTML='<div class="flag amber">No days in that range work without an overlap or a drive that doesn\'t fit. Try a wider range.</div>'; return; }
+    var list=picked.map(function(p){ return fmtDay(p.start)+" ("+fmtTime(p.start)+"–"+fmtTime(p.end)+")"+(p.notes.length?" — "+p.notes.join("; "):""); }).join("\n");
+    var copyText=jobName(job)+": "+picked.map(function(p){ return fmtDay(p.start); }).join(", ");
+    out.innerHTML='<div class="copybox">'+pEsc(copyText)+'</div><div class="prow" style="margin-top:8px"><button class="pbtn primary" type="button" id="pkCopy">Copy list to send</button><span class="psmall" id="pkCopyMsg"></span></div><div class="psmall">'+picked.map(function(p){return "• "+pEsc(fmtDay(p.start))+(p.notes.length?" — "+pEsc(p.notes.join("; ")):"");}).join("<br>")+"</div>";
+    document.getElementById("pkCopy").addEventListener("click", function(){
+      var done=function(){ var m=document.getElementById("pkCopyMsg"); if(m) m.textContent="Copied."; };
+      if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(copyText).then(done, done); }
+      else { var ta=document.createElement("textarea"); ta.value=copyText; document.body.appendChild(ta); ta.select(); try{document.execCommand("copy");}catch(e){} ta.remove(); done(); }
+    });
+  });
+  document.getElementById("stSave").addEventListener("click", function(){
+    data.settings.westfield=+document.getElementById("stWest").value||30;
+    data.settings.cleveland=+document.getElementById("stCle").value||165;
+    data.settings.grand_island=+document.getElementById("stGi").value||90;
+    data.settings.buf=+document.getElementById("stBuf").value||89;
+    data.settings.restHours=+document.getElementById("stRest").value||10;
+    save(); renderPlanner();
+    document.getElementById("stMsg").textContent="Settings saved. Recommended rest is a recommendation only.";
+  });
+  document.getElementById("plClear").addEventListener("click", function(){
+    if(this.textContent==="Sure — clear everything?"){ data={shifts:[],overrides:{},settings:defSettings()}; save(); renderPlanner(); this.textContent="Clear all planner data on this phone"; }
+    else this.textContent="Sure — clear everything?";
+  });
+  var today=new Date();
+  var fromEl=document.getElementById("pkFrom"), toEl=document.getElementById("pkTo");
+  if(fromEl && !fromEl.value) fromEl.value=dayISO(today);
+  if(toEl && !toEl.value){ var t=new Date(today); t.setDate(t.getDate()+30); toEl.value=dayISO(t); }
+  if(location.hash==="#planner") setTab("planner"); else setTab("flights");
+  renderPlanner();
+}
+window.__planner = {
+  getData:function(){ return JSON.parse(JSON.stringify(data)); },
+  setData:function(d){ data=d; save(); renderPlanner(); },
+  clearAll:function(){ data={shifts:[],overrides:{},settings:defSettings()}; save(); renderPlanner(); },
+  addShift:function(o){
+    var s={id:uid(), job:o.job||null, title:o.title||"Shift", start:o.start, end:o.end, source:o.source||"test"};
+    if(o.date && o.startTime){ s.start=msAt(o.date,o.startTime); s.end=msAt(o.date,o.endTime||"19:00"); if(o.nextDay||s.end<=s.start) s.end+=86400000; }
+    data.shifts.push(s); save(); renderPlanner(); return s;
+  },
+  conflicts:function(){ return computeConflicts(); },
+  restReminders:function(){ return computeRest(); },
+  windows:function(){ return document.getElementById("plWindows") ? document.getElementById("plWindows").innerText : ""; },
+  exportICS:function(){ return buildICS(); },
+  importICS:function(t){ return importICS(t); },
+  parsePaste:function(t){ return parsePaste(t); },
+  suggest:function(job,from,to,count){ return suggestWork(job,from,to,count); },
+  override:function(key,note){ data.overrides[key]={note:note||"",at:Date.now()}; save(); renderPlanner(); },
+  setTab:setTab
+};
+if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", init); else init();
+})();
+</script>
+
 </body>
 </html>
