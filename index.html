@@ -360,6 +360,7 @@ var _destCode = "";
   function close(){ drop.style.display = "none"; drop.innerHTML = ""; matches = []; activeIdx = -1; }
   function rank(q, a){
     var code = a[0].toLowerCase(), city = a[1].toLowerCase(), name = a[2].toLowerCase(), ctry = a[3].toLowerCase();
+    if(CITY_CODES[q] && CITY_CODES[q].toLowerCase() === code) return 0;
     if(code === q) return 0;
     if(code.indexOf(q) === 0) return 1;
     if(city === q) return 2;
@@ -1023,6 +1024,8 @@ function watchFlight(idx, btn){
             ? "Add the 3-letter airport code as the destination for live prices — or compare on your sites below."
             : data.reason === "quota"
             ? "This month's free live searches are used up (250/month) — they reset " + esc(quotaResetLabel(data)) + ". Your tracked trips still get checked daily and emailed 🐶 Compare on the sites below meanwhile." + usageNote(data)
+            : (data.live && data.offers && !data.offers.length)
+            ? "No flights found for that airport and cabin — it may have no scheduled service. Try a nearby major airport, or compare on the sites below."
             : "Couldn't pull live prices this time — compare on your sites below.";
           finderBody.innerHTML = '<div class="floading">' + esc(why) + '</div>';
         }
