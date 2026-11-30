@@ -57,6 +57,10 @@
      respects the layout width (the picker still opens on tap) */
   @supports (-webkit-touch-callout:none){
     .frow input[type="date"]{-webkit-appearance:none;appearance:none}
+    /* Same fix as .frow above, for the Planner form: native date/time
+       pickers have an unshrinkable minimum width that overlaps its
+       neighbour in a flex row on iOS/Android. */
+    .pfield input[type="date"],.pfield input[type="time"],.pfield input[type="number"]{-webkit-appearance:none;appearance:none;min-width:0}
   }
   .frow input:focus,.frow select:focus{outline:none;border-color:var(--brand);background:#fff;box-shadow:0 0 0 3px #ffe3ec}
   .cta{margin-top:8px;width:100%;background:linear-gradient(135deg,#ff7ba9,#e75480);color:#fff;border:none;border-radius:999px;padding:14px;font-size:16px;font-weight:800;font-family:inherit;cursor:pointer;display:block;text-align:center;text-decoration:none;box-shadow:0 4px 14px rgba(231,84,128,.4)}
@@ -243,6 +247,19 @@
   .pfield{flex:1;min-width:120px;font-size:11.5px;color:var(--muted);font-weight:700}
   .pfield input,.pfield select,.pfield textarea{width:100%;margin-top:5px;font-size:15px;font-family:inherit;font-weight:600;padding:10px;border-radius:12px;border:2px solid var(--line);background:#fffafc;color:#5c2a42}
   .pfield textarea{min-height:74px;resize:vertical}
+  /* Planner on narrow phones: stack form rows instead of squeezing
+     Date + Start + End (and the 5 Settings / 4 Work Picker fields) into
+     one flex row, where their min-widths overlapped. Desktop and the
+     Flights tab are untouched. */
+  @media (max-width:520px){
+    .prow{flex-direction:column;align-items:stretch}
+    .prow .pfield{flex:1 1 auto;min-width:0;width:100%;padding-top:0 !important}
+    .prow .pbtn{width:100%}
+    .pfield input,.pfield select,.pfield textarea{min-width:0}
+    .pcard{padding:14px 12px}
+    .pcal{gap:3px}
+    .pday{min-height:46px;font-size:10.5px}
+  }
   .pcal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px}
   .pcal .dow{font-size:11px;font-weight:800;color:var(--muted);text-align:center;padding:4px 0}
   .pday{min-height:52px;border:2px solid var(--line);border-radius:10px;padding:4px 5px;font-size:11px;font-weight:700;text-align:left;background:#fff;cursor:pointer;font-family:inherit;color:#5c2a42}
@@ -400,7 +417,7 @@
       <label class="pfield">Google Calendar .ics file <input id="plIcs" type="file" accept=".ics,text/calendar"></label>
     </div>
     <div class="prow">
-      <label class="pfield">Or paste schedule text (one shift per line, e.g. “Oct 19 Work 7a-7p”)
+      <label class="pfield">Or paste schedule text (one shift per line, e.g. “Dec 1 7-7” or “Oct 19 Work 7a-7p”)
         <textarea id="plPaste" placeholder="Oct 19 Work 7a-7p&#10;Oct 18 Don 8:30p - 8:30a"></textarea>
       </label>
     </div>
@@ -1704,27 +1721,58 @@ function importICS(text){
 }
 function parsePaste(text){
   var months={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
-  var added=0;
+  var added=0, skipped=0, failed=[];
   var year=new Date().getFullYear();
-  text.split(/\n+/).forEach(function(line){
-    line=line.trim(); if(!line) return;
-    var m=/^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+(\d{1,2})\b/i.exec(line);
-    if(!m) return;
-    var mo=months[m[1].toLowerCase().slice(0,3)], day=+m[2];
-    var tm=/(\d{1,2})(?::(\d{2}))?\s*([ap])\s*[-–]\s*(\d{1,2})(?::(\d{2}))?\s*([ap])/i.exec(line);
-    if(!tm) return;
-    var toMin=function(h,mi,ap){ h=+h; if(ap.toLowerCase()==="p"&&h!==12)h+=12; if(ap.toLowerCase()==="a"&&h===12)h=0; return h*60+(+mi||0); };
-    var sMin=toMin(tm[1],tm[2],tm[3]), eMin=toMin(tm[4],tm[5],tm[6]);
-    var start=new Date(year,mo,day,Math.floor(sMin/60),sMin%60).getTime();
-    var end=new Date(year,mo,day,Math.floor(eMin/60),eMin%60).getTime();
+  var toMin=function(h,mi,ap){ h=+h; if(ap==="p"&&h!==12)h+=12; if(ap==="a"&&h===12)h=0; return h*60+(+mi||0); };
+  var fmtAp=function(min){ var h=Math.floor(min/60)%24, mi=min%60, ap=h>=12?"p":"a"; h=h%12; if(h===0)h=12; return h+(mi?":"+pad(mi):"")+ap; };
+  (text||"").split(/\n+/).forEach(function(rawLine){
+    var line=(rawLine||"").trim(); if(!line) return;
+    /* Date: "Dec 1", "Dec 1 2026", or numeric "12/1" / "12/1/2026". */
+    var mo=null, day=null, yr=year, rest="";
+    var mName=/^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+(\d{1,2})(?:\s*,?\s*(\d{4}))?\b/i.exec(line);
+    var mNum=/^(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/.exec(line);
+    if(mName){ mo=months[mName[1].toLowerCase().slice(0,3)]; day=+mName[2]; if(mName[3]) yr=+mName[3]; rest=line.slice(mName[0].length); }
+    else if(mNum){
+      mo=+mNum[1]-1; day=+mNum[2];
+      if(mNum[3]){ yr=+mNum[3]; if(yr<100) yr+=2000; }
+      rest=line.slice(mNum[0].length);
+      if(mo<0||mo>11||day<1||day>31){ failed.push(line); return; }
+    }
+    else { failed.push(line); return; }
+    rest=rest.replace(/^[\s,:\-]+/,"");
+    /* Time range, one pattern, fixed groups: am/pm optional on either
+       side, "am"/"pm" or "a"/"p", minutes optional, hyphen / en-dash /
+       em-dash. Groups: 1=sH 2=sM 3=sAp 4=eH 5=eM 6=eAp. */
+    var tm=/(\d{1,2})(?::(\d{2}))?\s*([ap])?(?:\.?\s*m\.?)?\s*[-–—]\s*(\d{1,2})(?::(\d{2}))?\s*([ap])?(?:\.?\s*m\.?)?/i.exec(rest);
+    if(!tm){ failed.push(line); return; }
+    var sH=+tm[1], sM=+(tm[2]||0), sAp=tm[3]?tm[3].toLowerCase():null;
+    var eH=+tm[4], eM=+(tm[5]||0), eAp=tm[6]?tm[6].toLowerCase():null;
+    if(sH<1||sH>12||eH<1||eH>12||sM>59||eM>59){ failed.push(line); return; }
+    var title=rest.replace(tm[0],"").trim().replace(/^[\s,:\-]+/,"").replace(/[\s,:\-]+$/,"");
+    var isOvernight=/don|overnight|night/.test((title+" "+line).toLowerCase());
+    var sMin, eMin;
+    if(sAp && eAp){ sMin=toMin(sH,sM,sAp); eMin=toMin(eH,eM,eAp); }
+    else if(!sAp && eAp){
+      /* "7-7p" -> 7a-7p; "8:30-8:30a" -> 8:30p-8:30a. */
+      sMin=toMin(sH,sM, eAp==="a"?"p":"a"); eMin=toMin(eH,eM,eAp);
+    }
+    else if(sAp && !eAp){
+      sMin=toMin(sH,sM,sAp); eMin=toMin(eH,eM,sAp);
+      if(eMin<=sMin){ var alt=toMin(eH,eM, sAp==="a"?"p":"a"); if(alt>sMin) eMin=alt; }
+    }
+    else if(isOvernight){ sMin=toMin(sH,sM,"p"); eMin=toMin(eH,eM,"a"); }
+    else { sMin=toMin(sH,sM,"a"); eMin=toMin(eH,eM,"p"); }
+    var start=new Date(yr,mo,day,Math.floor(sMin/60),sMin%60).getTime();
+    var end=new Date(yr,mo,day,Math.floor(eMin/60),eMin%60).getTime();
     if(end<=start) end+=86400000;
-    var title=line.replace(m[0],"").replace(/(\d{1,2})(?::(\d{2}))?\s*[ap]\s*[-–]\s*(\d{1,2})(?::(\d{2}))?\s*[ap]/i,"").trim()||"Shift";
-    if(data.shifts.some(function(s){return s.start===start && s.title===title;})) return;
+    if((end-start)/3600000<0.5 || (end-start)/3600000>16){ failed.push(line); return; }
+    if(!title) title="Shift "+fmtAp(sMin)+"-"+fmtAp(eMin);
+    if(data.shifts.some(function(s){return s.start===start && s.title===title;})){ skipped++; return; }
     data.shifts.push({id:uid(), job:mapJobFromTitle(title), title:title, start:start, end:end, source:"paste"});
     added++;
   });
   save(); renderPlanner();
-  return added;
+  return {added:added, skipped:skipped, failed:failed};
 }
 /* ---------- Export .ics ---------- */
 function icsEsc(s){ return String(s||"").replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\n/g,"\\n"); }
@@ -1836,8 +1884,20 @@ function init(){
     r.readAsText(f); icsEl.value="";
   });
   document.getElementById("plPasteBtn").addEventListener("click", function(){
-    var n=parsePaste(document.getElementById("plPaste").value||"");
-    document.getElementById("plImportMsg").textContent="Added "+n+" shift(s) from pasted text.";
+    var res=parsePaste(document.getElementById("plPaste").value||"");
+    var msgEl=document.getElementById("plImportMsg");
+    var msg="";
+    if(!res || (!res.added && !res.failed.length && !res.skipped)){
+      msg="Nothing to add — paste a shift like “Dec 1 7-7” or “Dec 1 Work 7a-7p”.";
+    } else {
+      if(res.added) msg+="Added "+res.added+" shift(s) from pasted text.";
+      if(res.skipped) msg+=(msg?" ":"")+"("+res.skipped+" already there.)";
+      if(res.failed.length){
+        msg+=(msg?" ":"")+"Couldn't read: "+res.failed.map(function(f){return "“"+f+"”";}).join(", ")+". Try e.g. “Dec 1 7-7” or “Dec 1 Work 7a-7p”.";
+      }
+      if(!res.added && res.failed.length) msg="Couldn't add any shifts. "+msg;
+    }
+    msgEl.textContent=msg;
   });
   document.getElementById("plExport").addEventListener("click", downloadICS);
   document.getElementById("pkGo").addEventListener("click", function(){
