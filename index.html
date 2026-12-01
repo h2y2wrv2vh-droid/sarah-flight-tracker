@@ -449,7 +449,7 @@
 
   <div class="pcard">
     <h2>💼 Work Picker — what days should I offer?</h2>
-    <div class="pnote">Lock in the shifts you already have, then ask for the best days to offer another job. It groups days together, avoids overlaps and drives that don't fit, and only lowers the rank (never blocks) for short rest.</div>
+    <div class="pnote">Pick days for any job, in any order. It groups days together, avoids overlaps and drives that don't fit, and only lowers the rank (never blocks) for short rest. Save the days you text to work so the next job's suggestions respect them.</div>
     <div class="prow">
       <label class="pfield">Job to pick for
         <select id="pkJob"><option value="westfield">Westfield ER</option><option value="cleveland">Cleveland Clinic Euclid</option><option value="grand_island">Grand Island — Don</option></select>
@@ -1910,11 +1910,29 @@ function init(){
     if(!picked.length){ out.innerHTML='<div class="flag amber">No days in that range work without an overlap or a drive that doesn\'t fit. Try a wider range.</div>'; return; }
     var list=picked.map(function(p){ return fmtDay(p.start)+" ("+fmtTime(p.start)+"–"+fmtTime(p.end)+")"+(p.notes.length?" — "+p.notes.join("; "):""); }).join("\n");
     var copyText=jobName(job)+": "+picked.map(function(p){ return fmtDay(p.start); }).join(", ");
-    out.innerHTML='<div class="copybox">'+pEsc(copyText)+'</div><div class="prow" style="margin-top:8px"><button class="pbtn primary" type="button" id="pkCopy">Copy list to send</button><span class="psmall" id="pkCopyMsg"></span></div><div class="psmall">'+picked.map(function(p){return "• "+pEsc(fmtDay(p.start))+(p.notes.length?" — "+pEsc(p.notes.join("; ")):"");}).join("<br>")+"</div>";
+    out.innerHTML='<div class="copybox">'+pEsc(copyText)+'</div><div class="prow" style="margin-top:8px"><button class="pbtn primary" type="button" id="pkCopy">Copy list to send</button><button class="pbtn" type="button" id="pkSave">Save these days as my shifts</button><span class="psmall" id="pkCopyMsg"></span><span class="psmall" id="pkSaveMsg"></span></div><div class="psmall">'+picked.map(function(p){return "• "+pEsc(fmtDay(p.start))+(p.notes.length?" — "+pEsc(p.notes.join("; ")):"");}).join("<br>")+"</div>";
     document.getElementById("pkCopy").addEventListener("click", function(){
       var done=function(){ var m=document.getElementById("pkCopyMsg"); if(m) m.textContent="Copied."; };
       if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(copyText).then(done, done); }
       else { var ta=document.createElement("textarea"); ta.value=copyText; document.body.appendChild(ta); ta.select(); try{document.execCommand("copy");}catch(e){} ta.remove(); done(); }
+    });
+    document.getElementById("pkSave").addEventListener("click", function(){
+      var btn=this;
+      if(btn.disabled) return;
+      var title = job==="grand_island" ? "Don 8:30p - 8:30a" : "Work 7a-7p";
+      var added=0, skipped=0;
+      picked.forEach(function(p){
+        var exists=data.shifts.some(function(s){ return s.job===job && s.start===p.start && s.end===p.end; });
+        if(exists){ skipped++; return; }
+        data.shifts.push({id:uid(), job:job, title:title, start:p.start, end:p.end, source:"picker"});
+        added++;
+      });
+      save(); renderPlanner();
+      var m=document.getElementById("pkSaveMsg");
+      var msg = added ? "Saved "+added+" shift"+(added>1?"s":"")+" to your planner." : "Already saved — nothing new to add.";
+      if(skipped && added) msg += " ("+skipped+" already there.)";
+      if(m) m.textContent=msg;
+      btn.disabled=true; btn.textContent="Saved ✓";
     });
   });
   document.getElementById("stSave").addEventListener("click", function(){
