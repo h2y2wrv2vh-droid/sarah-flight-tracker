@@ -436,9 +436,22 @@
       <button class="pbtn" type="button" id="plTodayM">Today</button>
       <button class="pbtn" type="button" id="plNextM">Next ›</button>
     </div>
+    <div class="psmall" id="plMonthSummary"></div>
     <div class="pcal" id="plCal"></div>
+    <div class="psmall" style="margin-top:6px"><span style="color:#2e7d4f;font-weight:800">■</span> Westfield &nbsp;<span style="color:#7a4fa3;font-weight:800">■</span> Cleveland &nbsp;<span style="color:#8a5a00;font-weight:800">■</span> Don &nbsp;— tap a day to see its shifts below.</div>
     <div class="psec" id="plDayLabel">Shifts</div>
     <div id="plDayList"><div class="psmall">Tap a day above to see its shifts. No shifts yet — add one above to get started.</div></div>
+  </div>
+
+  <div class="pcard">
+    <h2>📊 Reports — hours</h2>
+    <div class="pnote">A shift counts in the period if its start date is in the period. Hours = end − start. An overnight counts its full 12 hours in the period its start date falls in.</div>
+    <div class="prow">
+      <label class="pfield">From <input id="rpFrom" type="date"></label>
+      <label class="pfield">To <input id="rpTo" type="date"></label>
+    </div>
+    <div class="prow"><button class="pbtn" type="button" id="rpMonth">This month</button><button class="pbtn primary" type="button" id="rpGo">Show report</button></div>
+    <div id="plReportOut"></div>
   </div>
 
   <div class="pcard">
@@ -1427,6 +1440,56 @@ function msAt(dateISO, timeHHMM){
 }
 function fmtDay(ms){ var d=new Date(ms); return d.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",year:"numeric"}); }
 function fmtTime(ms){ var d=new Date(ms); var h=d.getHours(), m=pad(d.getMinutes()), ap=h>=12?"p":"a"; h=h%12; if(h===0)h=12; return h+":"+m+ap; }
+function fmtHours(h){ var r=Math.round(h*10)/10; return r%1===0 ? String(r) : r.toFixed(1); }
+/* Reports group: Don overnights are grand_island (or a "Don" title);
+   day shifts are Westfield, Cleveland, or Work with no site set. */
+function reportGroup(s){
+  if(s.job==="grand_island") return "don";
+  if(s.job==="cleveland") return "cleveland";
+  if(s.job==="westfield") return "westfield";
+  var t=(s.title||"").toLowerCase();
+  if(/don/.test(t)) return "don";
+  return "work";
+}
+/* Hours only. A shift counts if its START date is in
+   [fromISO, toISO]; hours = end − start, so an overnight counts its full
+   hours in its start date's period. */
+function computeReport(fromISO, toISO){
+  var g={westfield:{count:0,hours:0}, cleveland:{count:0,hours:0}, work:{count:0,hours:0}, don:{count:0,hours:0}};
+  data.shifts.forEach(function(s){
+    var iso=dayISO(new Date(s.start));
+    if(iso<fromISO || iso>toISO) return;
+    var grp=reportGroup(s);
+    g[grp].count++;
+    g[grp].hours+=(s.end-s.start)/3600000;
+  });
+  var workCount=g.westfield.count+g.cleveland.count+g.work.count;
+  var workHours=g.westfield.hours+g.cleveland.hours+g.work.hours;
+  return {from:fromISO, to:toISO, groups:g, workCount:workCount, workHours:workHours,
+    totalCount:workCount+g.don.count, totalHours:workHours+g.don.hours};
+}
+function renderReport(){
+  var out=document.getElementById("plReportOut"); if(!out) return;
+  var fromEl=document.getElementById("rpFrom"), toEl=document.getElementById("rpTo");
+  if(!fromEl || !toEl) return;
+  var from=fromEl.value, to=toEl.value;
+  if(!from || !to){ out.innerHTML='<div class="psmall">Pick a from/to range first.</div>'; return; }
+  if(from>to){ out.innerHTML='<div class="psmall">From date is after the To date — swap them round.</div>'; return; }
+  var r=computeReport(from, to);
+  var label=fmtDay(parseDateISO(from).getTime()+43200000)+" → "+fmtDay(parseDateISO(to).getTime()+43200000);
+  if(!r.totalCount){ out.innerHTML='<div class="psmall">No shifts in '+pEsc(label)+'.</div>'; return; }
+  var row=function(name, count, hours){
+    return '<div class="winrow"><b>'+pEsc(name)+':</b> '+count+' shift'+(count===1?"":"s")+' · '+fmtHours(hours)+' hours</div>';
+  };
+  var html='<div class="psmall" style="margin-bottom:8px">'+pEsc(label)+'</div>';
+  if(r.groups.westfield.count) html+=row("Work — Westfield ER", r.groups.westfield.count, r.groups.westfield.hours);
+  if(r.groups.cleveland.count) html+=row("Work — Cleveland Clinic Euclid", r.groups.cleveland.count, r.groups.cleveland.hours);
+  if(r.groups.work.count) html+=row("Work — other / no site set", r.groups.work.count, r.groups.work.hours);
+  html+=row("Work total", r.workCount, r.workHours);
+  if(r.groups.don.count) html+=row("Don — Grand Island overnights", r.groups.don.count, r.groups.don.hours);
+  html+='<div class="flag green" style="margin-bottom:0"><b>Grand total: '+r.totalCount+' shifts · '+fmtHours(r.totalHours)+' hours</b></div>';
+  out.innerHTML=html;
+}
 function jobName(j){ return j && JOBS[j] ? JOBS[j].name : "Other"; }
 function driveOf(job){ if(!job) return null; var k = job==="cleveland"?"cleveland":job==="grand_island"?"grand_island":"westfield"; return data.settings[k]; }
 function driveBetween(a,b){
@@ -1503,7 +1566,7 @@ window.__setPlannerTab = setTab;
 var viewDate = new Date(); viewDate.setDate(1);
 var selDay = null;
 function renderPlanner(){
-  renderFlags(); renderCal(); renderDay(); renderWindows(); fillSettings();
+  renderFlags(); renderCal(); renderDay(); renderWindows(); fillSettings(); renderReport();
 }
 function renderFlags(){
   var box=document.getElementById("plannerFlags"); if(!box) return;
@@ -1555,12 +1618,24 @@ function renderCal(){
     var iso=dayISO(d);
     var evs=data.shifts.filter(function(s){ return dayISO(new Date(s.start))===iso || (s.end>s.start && dayISO(new Date(s.end-1))===iso); });
     var cls="pday"+(other?" other":"")+(iso===todayISO?" today":"")+(iso===selDay?" sel":"")+(badDays[iso]?" bad":"");
-    var inner='<span class="dn">'+d.getDate()+"</span>"+evs.slice(0,2).map(function(s){
+    /* Show every shift on the day — dense stretches must be visible at a
+       glance, never hidden behind a "+N more". An overnight shows on both
+       days it spans (start day and the morning it ends). */
+    var inner='<span class="dn">'+d.getDate()+"</span>"+evs.map(function(s){
       var cls2=s.job||"";
       return '<span class="ev '+pEsc(cls2)+'">'+pEsc(s.title)+(ovrIds[s.id]?" ✓":"")+"</span>";
-    }).join("")+(evs.length>2?'<span class="ev">+'+(evs.length-2)+" more</span>":"");
+    }).join("");
     return '<button type="button" class="'+cls+'" data-day="'+iso+'">'+inner+"</button>";
   }
+  /* Month summary under the Prev/Today/Next row: shifts starting in this
+     month, counted the same way as Reports (by start date). */
+  var mStart=dayISO(new Date(y,m,1)), mEnd=dayISO(new Date(y,m+1,0));
+  var mShifts=data.shifts.filter(function(s){ var iso=dayISO(new Date(s.start)); return iso>=mStart && iso<=mEnd; });
+  var mHours=0; mShifts.forEach(function(s){ mHours+=(s.end-s.start)/3600000; });
+  var sumEl=document.getElementById("plMonthSummary");
+  if(sumEl) sumEl.textContent = mShifts.length
+    ? viewDate.toLocaleDateString("en-US",{month:"long",year:"numeric"})+": "+mShifts.length+" shift"+(mShifts.length===1?"":"s")+" · "+fmtHours(mHours)+" hours"
+    : "No shifts in this month yet.";
   for(var i=0;i<startDow;i++){ var pd=new Date(y,m-1,prevDays-startDow+1+i); html+=cell(pd,true); }
   for(var d2=1;d2<=daysIn;d2++){ html+=cell(new Date(y,m,d2),false); }
   var total=startDow+daysIn, tail=(7-total%7)%7;
@@ -1948,6 +2023,18 @@ function init(){
     if(this.textContent==="Sure — clear everything?"){ data={shifts:[],overrides:{},settings:defSettings()}; save(); renderPlanner(); this.textContent="Clear all planner data on this phone"; }
     else this.textContent="Sure — clear everything?";
   });
+  /* Reports default to the current month. */
+  var setReportMonth=function(){
+    var now=new Date();
+    var rf=document.getElementById("rpFrom"), rt=document.getElementById("rpTo");
+    if(rf) rf.value=dayISO(new Date(now.getFullYear(), now.getMonth(), 1));
+    if(rt) rt.value=dayISO(new Date(now.getFullYear(), now.getMonth()+1, 0));
+  };
+  setReportMonth();
+  var rpGo=document.getElementById("rpGo");
+  if(rpGo) rpGo.addEventListener("click", function(){ renderReport(); });
+  var rpMonth=document.getElementById("rpMonth");
+  if(rpMonth) rpMonth.addEventListener("click", function(){ setReportMonth(); renderReport(); });
   var today=new Date();
   var fromEl=document.getElementById("pkFrom"), toEl=document.getElementById("pkTo");
   if(fromEl && !fromEl.value) fromEl.value=dayISO(today);
@@ -1971,6 +2058,8 @@ window.__planner = {
   importICS:function(t){ return importICS(t); },
   parsePaste:function(t){ return parsePaste(t); },
   suggest:function(job,from,to,count){ return suggestWork(job,from,to,count); },
+  report:function(from,to){ return computeReport(from,to); },
+  monthSummary:function(){ var el=document.getElementById("plMonthSummary"); return el?el.textContent:""; },
   override:function(key,note){ data.overrides[key]={note:note||"",at:Date.now()}; save(); renderPlanner(); },
   setTab:setTab
 };
